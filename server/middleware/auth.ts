@@ -21,7 +21,9 @@ export default defineEventHandler((event) => {
     "/api/auth/forgot-password",
     "/api/auth/reset-password",
     "/api/coins/markets",
+    "/api/coins/volcap",
     "/api/cron/snapshot",
+    "/api/cron/backfill-market",
   ];
   if (publicRoutes.some((route) => url.pathname.startsWith(route))) {
     return;

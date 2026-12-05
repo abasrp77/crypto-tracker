@@ -26,3 +26,18 @@ jobs:
             echo "Failed to take snapshot. Status: $status"
             exit 1
           fi
+
+      - name: Incremental Market History Backfill (Top 150 Vol/MCap)
+        run: |
+          for i in 1 2 3 4; do
+            echo "--- Backfill batch $i ---"
+            response=$(curl -s -X POST "${{ secrets.APP_URL }}/api/cron/backfill-market?limit=12&days=30" \
+              -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+              -H "Content-Type: application/json")
+            echo "$response"
+            if echo "$response" | grep -q '"remainingMissing":0'; then
+              echo "All 150 coins backfilled!"
+              break
+            fi
+            sleep 2
+          done

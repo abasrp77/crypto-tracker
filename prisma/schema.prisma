@@ -68,3 +68,22 @@ model PortfolioSnapshot {
 
   @@unique([portfolioId, snapshotDate])
 }
+
+model MarketDailyMetric {
+  id           Int      @id @default(autoincrement())
+  coingeckoId  String
+  symbol       String
+  name         String
+  image        String?
+  rank         Int
+  date         String   // YYYY-MM-DD (UTC)
+  priceUsd     Float
+  marketCapUsd Float
+  volume24hUsd Float
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([coingeckoId, date])
+  @@index([date])
+  @@index([coingeckoId, date])
+}
