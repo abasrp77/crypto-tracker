@@ -27,7 +27,7 @@ jobs:
             exit 1
           fi
 
-      - name: Incremental Market History Backfill (Top 150 Vol/MCap)
+      - name: Incremental Market History Backfill (Top 100 Vol/MCap)
         run: |
           for i in 1 2 3 4; do
             echo "--- Backfill batch $i ---"

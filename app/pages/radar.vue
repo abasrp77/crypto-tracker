@@ -15,13 +15,13 @@
             </div>
             <div>
               <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-                <span>Top 150 Vol / MCap Radar</span>
+                <span>Top 100 Vol / MCap Radar</span>
                 <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                   Live
                 </span>
               </h1>
               <p class="text-xs text-slate-400 mt-0.5">
-                Top 150 cryptocurrencies ranked by Trading Volume to Market Cap ratio over a {{ selectedDays }}-day window
+                Top 100 non-stablecoin cryptocurrencies ranked by Trading Volume to Market Cap ratio over a {{ selectedDays }}-day window
               </p>
             </div>
           </div>
@@ -32,7 +32,7 @@
           <div
             v-if="data"
             class="px-3 py-1.5 rounded-xl bg-dark-800 border border-dark-600 text-[11px] font-mono text-slate-300 flex items-center gap-2"
-            title="Number of top 150 coins with multi-day history stored in Neon DB"
+            title="Number of top 100 coins with multi-day history stored in Neon DB"
           >
             <span
               class="w-2 h-2 rounded-full"
@@ -209,9 +209,9 @@
             </div>
           </div>
 
-          <!-- Search & Filter Toggles -->
+          <!-- Search -->
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-            <div class="relative flex-1 sm:w-56">
+            <div class="relative flex-1 sm:w-64">
               <svg
                 class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 fill="none"
@@ -235,23 +235,6 @@
                 ✕
               </button>
             </div>
-
-            <button
-              type="button"
-              @click="excludeStablecoins = !excludeStablecoins"
-              class="px-3.5 py-2 rounded-xl border text-xs font-medium transition flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
-              :class="
-                excludeStablecoins
-                  ? 'bg-primary/15 border-primary/40 text-primary-light'
-                  : 'bg-dark-900 border-dark-600 text-slate-300 hover:border-slate-500'
-              "
-            >
-              <span
-                class="w-2 h-2 rounded-full"
-                :class="excludeStablecoins ? 'bg-primary' : 'bg-slate-500'"
-              />
-              <span>Exclude Stablecoins</span>
-            </button>
           </div>
         </div>
       </section>
@@ -262,7 +245,7 @@
         class="bg-crypto-red/10 border border-crypto-red/30 rounded-2xl p-6 text-center space-y-3"
       >
         <p class="text-sm text-crypto-red font-medium">
-          Failed to fetch top 150 market metrics.
+          Failed to fetch top 100 market metrics.
         </p>
         <button
           @click="() => refresh()"
@@ -407,12 +390,6 @@
                         <span class="font-semibold text-slate-100 truncate max-w-[140px] sm:max-w-[190px]">
                           {{ coin.name }}
                         </span>
-                        <span
-                          v-if="coin.isStablecoin"
-                          class="px-1.5 py-0.2 rounded text-[9px] font-mono bg-slate-700/80 text-slate-300"
-                        >
-                          STABLE
-                        </span>
                       </div>
                       <div class="flex items-center gap-1.5 text-[11px] font-mono text-slate-400">
                         <span>{{ coin.symbol }}</span>
@@ -525,7 +502,7 @@ definePageMeta({
 });
 
 useHead({
-  title: "Top 150 Vol/MCap Radar",
+  title: "Top 100 Vol/MCap Radar",
   meta: [{ name: "robots", content: "noindex, nofollow" }],
 });
 
@@ -548,7 +525,6 @@ interface RawVolCapCoin {
   change7d: number | null;
   change14d: number | null;
   change30d: number | null;
-  isStablecoin: boolean;
   history: CoinHistoryPoint[];
 }
 
@@ -576,7 +552,6 @@ type SortField =
 const dayPresets = [1, 5, 10, 15, 30];
 const selectedDays = ref<number>(15);
 const searchQuery = ref("");
-const excludeStablecoins = ref(false);
 const sortField = ref<SortField>("avgDailyRatioPct");
 const sortDir = ref<"desc" | "asc">("desc");
 const isSyncing = ref(false);
@@ -586,7 +561,7 @@ const isRefreshingLive = ref(false);
 const { data, pending, error, refresh } = await useFetch<VolCapResponse>(
   "/api/coins/volcap",
   {
-    key: "radar-volcap-150",
+    key: "radar-volcap-100",
   },
 );
 
@@ -684,7 +659,6 @@ const computedCoins = computed(() => {
 const filteredCoins = computed(() => {
   const q = searchQuery.value.trim().toLowerCase();
   const list = computedCoins.value.filter((c) => {
-    if (excludeStablecoins.value && c.isStablecoin) return false;
     if (q && !c.name.toLowerCase().includes(q) && !c.symbol.toLowerCase().includes(q)) {
       return false;
     }

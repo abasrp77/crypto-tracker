@@ -49,6 +49,95 @@ interface CoinPaprikaHistoricalRow {
   market_cap: number;
 }
 
+const STABLECOIN_IDS = new Set([
+  "tether",
+  "usd-coin",
+  "usds",
+  "ethena-usde",
+  "dai",
+  "ripple-usd",
+  "global-dollar",
+  "ondo-us-dollar-yield",
+  "paypal-usd",
+  "spiko-amundi-overnight-swap-fund-eur",
+  "usd1-wlfi",
+  "blackrock-usd-institutional-digital-liquidity-fund",
+  "united-stables",
+  "open-usd",
+  "falcon-finance",
+  "usdd",
+  "bfusd",
+  "usdgo",
+  "gho",
+  "usual-usd",
+  "euro-coin",
+  "true-usd",
+  "sofiusd",
+  "re-protocol-reusd",
+  "first-digital-usd",
+  "apxusd",
+  "frax",
+  "liquity-usd",
+  "crvusd",
+  "paxos-standard",
+  "gemini-dollar",
+  "binance-usd",
+]);
+
+const STABLECOIN_SYMBOLS = new Set([
+  "USDT",
+  "USDC",
+  "USDS",
+  "USDE",
+  "DAI",
+  "RLUSD",
+  "USDG",
+  "USDY",
+  "PYUSD",
+  "EURSAFO",
+  "USD1",
+  "BUIDL",
+  "U",
+  "OUSD",
+  "USDF",
+  "USDD",
+  "BFUSD",
+  "USDGO",
+  "GHO",
+  "USD0",
+  "EURC",
+  "TUSD",
+  "SOFID",
+  "REUSD",
+  "FDUSD",
+  "APXUSD",
+  "FRAX",
+  "LUSD",
+  "CRVUSD",
+  "USDP",
+  "GUSD",
+  "BUSD",
+]);
+
+export function isStablecoinAsset(coin: {
+  id: string;
+  symbol: string;
+  name: string;
+  currentPrice: number;
+}): boolean {
+  const sym = coin.symbol.toUpperCase();
+  const idLower = coin.id.toLowerCase();
+  if (STABLECOIN_IDS.has(idLower) || STABLECOIN_SYMBOLS.has(sym)) {
+    return true;
+  }
+  // Catch newly launched ~$1 USD/EUR pegged stablecoins or tokenized treasury funds
+  const nearPeg = coin.currentPrice >= 0.88 && coin.currentPrice <= 1.25;
+  if (nearPeg && (sym.includes("USD") || sym.includes("EUR"))) {
+    return true;
+  }
+  return false;
+}
+
 function getCoinGeckoHeaders(): Record<string, string> {
   const headers: Record<string, string> = { Accept: "application/json" };
   const apiKey = process.env.COINGECKO_API_KEY;
@@ -72,9 +161,9 @@ let liveCache: { data: LiveMarketCoin[]; expiresAt: number } | null = null;
 const LIVE_CACHE_TTL_MS = 180_000; // 3 minutes
 
 /**
- * Fetch live top 150 cryptocurrencies sorted by Market Cap from CoinGecko (cached for 3 mins).
+ * Fetch live top 100 non-stablecoin cryptocurrencies sorted by Market Cap from CoinGecko (cached for 3 mins).
  */
-export async function fetchTop150Live(forceRefresh = false): Promise<LiveMarketCoin[]> {
+export async function fetchTop100Live(forceRefresh = false): Promise<LiveMarketCoin[]> {
   const now = Date.now();
   if (!forceRefresh && liveCache && now < liveCache.expiresAt) {
     return liveCache.data;
@@ -86,7 +175,7 @@ export async function fetchTop150Live(forceRefresh = false): Promise<LiveMarketC
       params: {
         vs_currency: "usd",
         order: "market_cap_desc",
-        per_page: 150,
+        per_page: 160,
         page: 1,
         sparkline: false,
         price_change_percentage: "24h,7d,14d,30d",
@@ -96,29 +185,38 @@ export async function fetchTop150Live(forceRefresh = false): Promise<LiveMarketC
     },
   );
 
-  const mapped = data.map((coin, index) => ({
-    id: coin.id,
-    symbol: coin.symbol.toUpperCase(),
-    name: coin.name,
-    image: coin.image || null,
-    rank: coin.market_cap_rank ?? index + 1,
-    currentPrice: Number(coin.current_price ?? 0),
-    marketCap: Number(coin.market_cap ?? 0),
-    totalVolume24h: Number(coin.total_volume ?? 0),
-    change24h: Number(coin.price_change_percentage_24h ?? 0),
-    change7d:
-      typeof coin.price_change_percentage_7d_in_currency === "number"
-        ? coin.price_change_percentage_7d_in_currency
-        : null,
-    change14d:
-      typeof coin.price_change_percentage_14d_in_currency === "number"
-        ? coin.price_change_percentage_14d_in_currency
-        : null,
-    change30d:
-      typeof coin.price_change_percentage_30d_in_currency === "number"
-        ? coin.price_change_percentage_30d_in_currency
-        : null,
-  }));
+  const mapped: LiveMarketCoin[] = [];
+  for (let index = 0; index < data.length; index++) {
+    const coin = data[index]!;
+    const item: LiveMarketCoin = {
+      id: coin.id,
+      symbol: coin.symbol.toUpperCase(),
+      name: coin.name,
+      image: coin.image || null,
+      rank: coin.market_cap_rank ?? index + 1,
+      currentPrice: Number(coin.current_price ?? 0),
+      marketCap: Number(coin.market_cap ?? 0),
+      totalVolume24h: Number(coin.total_volume ?? 0),
+      change24h: Number(coin.price_change_percentage_24h ?? 0),
+      change7d:
+        typeof coin.price_change_percentage_7d_in_currency === "number"
+          ? coin.price_change_percentage_7d_in_currency
+          : null,
+      change14d:
+        typeof coin.price_change_percentage_14d_in_currency === "number"
+          ? coin.price_change_percentage_14d_in_currency
+          : null,
+      change30d:
+        typeof coin.price_change_percentage_30d_in_currency === "number"
+          ? coin.price_change_percentage_30d_in_currency
+          : null,
+    };
+
+    if (!isStablecoinAsset(item) && item.marketCap > 0) {
+      mapped.push(item);
+      if (mapped.length >= 100) break;
+    }
+  }
 
   liveCache = {
     data: mapped,
@@ -129,10 +227,10 @@ export async function fetchTop150Live(forceRefresh = false): Promise<LiveMarketC
 }
 
 /**
- * Save or refresh today's snapshot for the top 150 coins in Neon PostgreSQL and prune >45d history.
+ * Save or refresh today's snapshot for the top 100 non-stablecoins in Neon PostgreSQL and prune >45d history.
  */
-export async function syncTodayTop150Metrics(coins?: LiveMarketCoin[]): Promise<number> {
-  const list = coins ?? (await fetchTop150Live());
+export async function syncTodayTop100Metrics(coins?: LiveMarketCoin[]): Promise<number> {
+  const list = coins ?? (await fetchTop100Live());
   const validCoins = list.filter((c) => c.id && c.marketCap > 0);
   if (!validCoins.length) return 0;
 
@@ -186,7 +284,6 @@ function matchCoinPaprikaTicker(
   const cgNormName = normalizeName(coin.name);
   const cgNormId = normalizeName(coin.id);
 
-  // Score candidates by name/id similarity and price sanity
   let best: CoinPaprikaTicker | null = null;
   let bestScore = -1;
 
@@ -194,7 +291,7 @@ function matchCoinPaprikaTicker(
     const cpPrice = cand.quotes?.USD?.price ?? 0;
     if (coin.currentPrice > 0 && cpPrice > 0) {
       const priceDiff = Math.abs(cpPrice - coin.currentPrice) / coin.currentPrice;
-      if (priceDiff > 0.25) continue; // Reject mismatched assets sharing a ticker
+      if (priceDiff > 0.25) continue;
     }
 
     let score = 0;
@@ -213,7 +310,6 @@ function matchCoinPaprikaTicker(
 }
 
 async function fetchHistoryFromCoinPaprika(
-  coin: LiveMarketCoin,
   cpTicker: CoinPaprikaTicker,
   days: number,
 ): Promise<{ date: string; priceUsd: number; marketCapUsd: number; volume24hUsd: number }[]> {
@@ -307,7 +403,7 @@ async function fetchHistoryFromCoinGecko(
 }
 
 /**
- * Incrementally backfill up to `maxCoins` top-150 coins that have <20 days of stored history.
+ * Incrementally backfill up to `maxCoins` top-100 coins that have <20 days of stored history.
  * Designed to stay well under serverless 10s timeouts and upstream API rate limits.
  */
 export async function backfillMissingMarketHistory(options?: {
@@ -322,10 +418,9 @@ export async function backfillMissingMarketHistory(options?: {
 }> {
   const maxCoins = options?.maxCoins ?? 12;
   const days = options?.days ?? 30;
-  const coins = options?.liveCoins ?? (await fetchTop150Live());
+  const coins = options?.liveCoins ?? (await fetchTop100Live());
 
-  // Always ensure today's snapshot is stored first
-  await syncTodayTop150Metrics(coins);
+  await syncTodayTop100Metrics(coins);
 
   const windowStart = getUtcDateDaysAgo(days);
   const existingCounts = await prisma.marketDailyMetric.groupBy({
@@ -342,7 +437,6 @@ export async function backfillMissingMarketHistory(options?: {
     countMap.set(row.coingeckoId, row._count.date);
   }
 
-  // Missing coins sorted by market cap rank (top coins prioritized)
   const missingCoins = coins
     .filter((c) => (countMap.get(c.id) ?? 0) < 20)
     .sort((a, b) => a.rank - b.rank);
@@ -377,7 +471,6 @@ export async function backfillMissingMarketHistory(options?: {
 
   for (const coin of batch) {
     if (cpBlocked && cgBlocked) break;
-    // Stay safely under Netlify's 10s serverless function timeout
     if (Date.now() - startedAt > 6500) break;
     attempted++;
 
@@ -388,12 +481,11 @@ export async function backfillMissingMarketHistory(options?: {
       volume24hUsd: number;
     }[] = [];
 
-    // 1. Try CoinPaprika first (fast 10 req/s burst within 60/hr limit)
     if (!cpBlocked && cpTickers.length > 0) {
       const cpMatch = matchCoinPaprikaTicker(coin, cpTickers);
       if (cpMatch) {
         try {
-          historyRows = await fetchHistoryFromCoinPaprika(coin, cpMatch, days);
+          historyRows = await fetchHistoryFromCoinPaprika(cpMatch, days);
         } catch (err: any) {
           const status = err?.statusCode || err?.response?.status;
           if (status === 402 || status === 429) {
@@ -403,7 +495,6 @@ export async function backfillMissingMarketHistory(options?: {
       }
     }
 
-    // 2. Fallback to CoinGecko market_chart if CoinPaprika missed or blocked (cap at 4 per run)
     if (!historyRows.length && !cgBlocked && cgAttempts < 4) {
       cgAttempts++;
       try {

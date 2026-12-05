@@ -1,4 +1,4 @@
-import { syncTodayTop150Metrics } from "../../utils/marketScanner";
+import { syncTodayTop100Metrics } from "../../utils/marketScanner";
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig();
@@ -103,12 +103,12 @@ export default defineEventHandler(async (event) => {
     },
   });
 
-  // 6. Sync today's top 150 market metrics for Vol/MCap scanner (best-effort)
+  // 6. Sync today's top 100 non-stablecoin market metrics for Vol/MCap scanner (best-effort)
   let marketMetricsSynced = 0;
   try {
-    marketMetricsSynced = await syncTodayTop150Metrics();
+    marketMetricsSynced = await syncTodayTop100Metrics();
   } catch (err) {
-    console.error("Failed to sync top 150 market metrics in cron:", err);
+    console.error("Failed to sync top 100 market metrics in cron:", err);
   }
 
   return {
