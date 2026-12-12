@@ -87,3 +87,21 @@ model MarketDailyMetric {
   @@index([date])
   @@index([coingeckoId, date])
 }
+
+model CoinExchangeFlowDaily {
+  id            Int      @id @default(autoincrement())
+  coingeckoId   String
+  symbol        String
+  name          String
+  date          String   // YYYY-MM-DD (UTC)
+  reserveTokens Float    // Total tracked CEX balance at end of day (token units)
+  inflowTokens  Float    // Sum of positive daily reserve deltas across tracked CEXes
+  outflowTokens Float    // Sum of negative daily reserve deltas (positive magnitude)
+  exchangeCount Int      // Number of CEXes with consecutive-day tracking
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([coingeckoId, date])
+  @@index([date])
+  @@index([coingeckoId, date])
+}

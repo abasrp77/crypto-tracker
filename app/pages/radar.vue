@@ -27,8 +27,21 @@
           </div>
         </div>
 
-        <!-- Actions & Coverage Status -->
+        <!-- Navigation Switcher & Actions -->
         <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Switcher between internal scanner pages -->
+          <div class="flex items-center gap-1 bg-dark-800 p-1 rounded-xl border border-dark-600">
+            <span class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-white shadow-sm">
+              Vol / MCap
+            </span>
+            <NuxtLink
+              to="/flows"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-dark-700/70 transition"
+            >
+              CEX Flows
+            </NuxtLink>
+          </div>
+
           <div
             v-if="data"
             class="px-3 py-1.5 rounded-xl bg-dark-800 border border-dark-600 text-[11px] font-mono text-slate-300 flex items-center gap-2"
@@ -36,7 +49,7 @@
           >
             <span
               class="w-2 h-2 rounded-full"
-              :class="data.historyCoverage.coinsWithFull15d >= 140 ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'"
+              :class="data.historyCoverage.coinsWithFull15d >= 95 ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'"
             />
             <span>
               History:
@@ -166,47 +179,26 @@
         </div>
       </section>
 
-      <!-- Controls Panel: Timeframe Range Slider + Presets + Filters -->
+      <!-- Controls Panel: Timeframe Range Slider + Search -->
       <section class="bg-dark-800/90 border border-dark-600 rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <!-- Preset Tabs + Range Slider -->
-          <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 flex-1">
-            <!-- Quick Preset Pills -->
-            <div class="flex items-center gap-1.5 bg-dark-900 p-1 rounded-xl border border-dark-600 w-fit">
-              <button
-                v-for="preset in dayPresets"
-                :key="preset"
-                type="button"
-                @click="selectedDays = preset"
-                class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition cursor-pointer"
-                :class="
-                  selectedDays === preset
-                    ? 'bg-primary text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-dark-700/70'
-                "
-              >
-                {{ preset }}D
-              </button>
-            </div>
-
-            <!-- Interactive Range Input -->
-            <div class="flex items-center gap-3 flex-1 max-w-md">
-              <span class="text-xs text-slate-400 whitespace-nowrap">Window:</span>
-              <input
-                v-model.number="selectedDays"
-                type="range"
-                min="1"
-                max="30"
-                step="1"
-                aria-label="Timeframe in days"
-                class="w-full h-2 bg-dark-700 rounded-lg appearance-none cursor-pointer accent-primary"
-              />
-              <span
-                class="px-2.5 py-1 rounded-lg bg-primary/15 border border-primary/30 text-primary-light font-mono text-xs font-bold whitespace-nowrap min-w-[74px] text-center"
-              >
-                {{ selectedDays }} {{ selectedDays === 1 ? "Day" : "Days" }}
-              </span>
-            </div>
+          <!-- Range Slider -->
+          <div class="flex items-center gap-3 flex-1 max-w-lg">
+            <span class="text-xs text-slate-400 whitespace-nowrap">Window (Days):</span>
+            <input
+              v-model.number="selectedDays"
+              type="range"
+              min="1"
+              max="30"
+              step="1"
+              aria-label="Timeframe in days"
+              class="w-full h-2 bg-dark-700 rounded-lg appearance-none cursor-pointer accent-primary"
+            />
+            <span
+              class="px-2.5 py-1 rounded-lg bg-primary/15 border border-primary/30 text-primary-light font-mono text-xs font-bold whitespace-nowrap min-w-[78px] text-center"
+            >
+              {{ selectedDays }} {{ selectedDays === 1 ? "Day" : "Days" }}
+            </span>
           </div>
 
           <!-- Search -->
@@ -549,7 +541,6 @@ type SortField =
   | "marketCap"
   | "priceChange";
 
-const dayPresets = [1, 5, 10, 15, 30];
 const selectedDays = ref<number>(15);
 const searchQuery = ref("");
 const sortField = ref<SortField>("avgDailyRatioPct");

@@ -22,8 +22,10 @@ export default defineEventHandler((event) => {
     "/api/auth/reset-password",
     "/api/coins/markets",
     "/api/coins/volcap",
+    "/api/coins/flows",
     "/api/cron/snapshot",
     "/api/cron/backfill-market",
+    "/api/cron/ingest-flows",
   ];
   if (publicRoutes.some((route) => url.pathname.startsWith(route))) {
     return;
