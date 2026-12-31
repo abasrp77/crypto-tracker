@@ -37,6 +37,12 @@
             <span class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-white shadow-sm">
               CEX Flows
             </span>
+            <NuxtLink
+              to="/alpha"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-dark-700/70 transition"
+            >
+              Alpha Gems
+            </NuxtLink>
           </div>
 
           <div

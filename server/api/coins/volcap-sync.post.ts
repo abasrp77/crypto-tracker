@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
 
   const result = await backfillMissingMarketHistory({
     maxCoins,
-    days: 30,
+    days: 75,
   });
 
   return {

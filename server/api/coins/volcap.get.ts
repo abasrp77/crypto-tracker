@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
   const query = getQuery(event);
   const forceRefresh = query.force === "1";
   const todayStr = getUtcDateStr();
-  const start30Str = getUtcDateDaysAgo(30);
+  const start72Str = getUtcDateDaysAgo(72);
 
   let liveCoins: LiveMarketCoin[] = [];
   let liveSource: "coingecko" | "database-fallback" = "coingecko";
@@ -66,7 +66,7 @@ export default defineEventHandler(async (event) => {
     where: {
       coingeckoId: { in: ids },
       date: {
-        gte: start30Str,
+        gte: start72Str,
         lt: todayStr,
       },
     },
@@ -97,6 +97,7 @@ export default defineEventHandler(async (event) => {
   let coinsWithMultiDay = 0;
   let coinsWithFull15d = 0;
   let coinsWithFull30d = 0;
+  let coinsWithFull70d = 0;
 
   const coins = liveCoins.map((coin) => {
     const pastHistory = historyByCoin.get(coin.id) ?? [];
@@ -105,6 +106,7 @@ export default defineEventHandler(async (event) => {
     if (totalDaysStored >= 2) coinsWithMultiDay++;
     if (totalDaysStored >= 15) coinsWithFull15d++;
     if (totalDaysStored >= 28) coinsWithFull30d++;
+    if (totalDaysStored >= 68) coinsWithFull70d++;
 
     return {
       id: coin.id,
@@ -131,6 +133,7 @@ export default defineEventHandler(async (event) => {
       coinsWithMultiDay,
       coinsWithFull15d,
       coinsWithFull30d,
+      coinsWithFull70d,
       totalCoins: coins.length,
     },
     coins,

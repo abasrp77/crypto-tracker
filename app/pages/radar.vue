@@ -40,25 +40,31 @@
             >
               CEX Flows
             </NuxtLink>
+            <NuxtLink
+              to="/alpha"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-dark-700/70 transition"
+            >
+              Alpha Gems
+            </NuxtLink>
           </div>
 
           <div
             v-if="data"
             class="px-3 py-1.5 rounded-xl bg-dark-800 border border-dark-600 text-[11px] font-mono text-slate-300 flex items-center gap-2"
-            title="Number of top 100 coins with multi-day history stored in Neon DB"
+            title="Number of top 100 coins with 70d history stored in Neon DB"
           >
             <span
               class="w-2 h-2 rounded-full"
-              :class="data.historyCoverage.coinsWithFull15d >= 95 ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'"
+              :class="(data.historyCoverage.coinsWithFull70d ?? 0) >= 95 ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'"
             />
             <span>
               History:
-              <strong class="text-white">{{ data.historyCoverage.coinsWithFull15d }}</strong>/{{ data.historyCoverage.totalCoins }} (15d+)
+              <strong class="text-white">{{ data.historyCoverage.coinsWithFull70d ?? data.historyCoverage.coinsWithFull15d }}</strong>/{{ data.historyCoverage.totalCoins }} (70d)
             </span>
           </div>
 
           <button
-            v-if="data && data.historyCoverage.coinsWithFull15d < data.historyCoverage.totalCoins"
+            v-if="data && (data.historyCoverage.coinsWithFull70d ?? data.historyCoverage.coinsWithFull15d) < data.historyCoverage.totalCoins"
             type="button"
             :disabled="isSyncing"
             @click="syncHistoryBatch"
@@ -189,7 +195,7 @@
               v-model.number="selectedDays"
               type="range"
               min="1"
-              max="30"
+              max="70"
               step="1"
               aria-label="Timeframe in days"
               class="w-full h-2 bg-dark-700 rounded-lg appearance-none cursor-pointer accent-primary"
@@ -528,6 +534,7 @@ interface VolCapResponse {
     coinsWithMultiDay: number;
     coinsWithFull15d: number;
     coinsWithFull30d: number;
+    coinsWithFull70d?: number;
     totalCoins: number;
   };
   coins: RawVolCapCoin[];

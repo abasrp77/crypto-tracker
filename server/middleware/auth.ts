@@ -23,6 +23,7 @@ export default defineEventHandler((event) => {
     "/api/coins/markets",
     "/api/coins/volcap",
     "/api/coins/flows",
+    "/api/coins/alpha",
     "/api/cron/snapshot",
     "/api/cron/backfill-market",
     "/api/cron/ingest-flows",

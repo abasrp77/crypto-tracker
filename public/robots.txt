@@ -1,5 +1,7 @@
 User-Agent: *
 Disallow: /radar
 Disallow: /flows
+Disallow: /alpha
 Disallow: /api/coins/volcap
 Disallow: /api/coins/flows
+Disallow: /api/coins/alpha

@@ -32,7 +32,7 @@ const STABLECOIN_IDS = new Set([
   "open-usd", "falcon-finance", "usdd", "bfusd", "usdgo", "gho",
   "usual-usd", "euro-coin", "true-usd", "sofiusd", "re-protocol-reusd",
   "first-digital-usd", "apxusd", "frax", "liquity-usd", "crvusd",
-  "paxos-standard", "gemini-dollar", "binance-usd",
+  "paxos-standard", "gemini-dollar", "binance-usd", "tether-gold", "pax-gold",
 ]);
 
 const STABLECOIN_SYMBOLS = new Set([
@@ -40,6 +40,7 @@ const STABLECOIN_SYMBOLS = new Set([
   "PYUSD", "EURSAFO", "USD1", "BUIDL", "U", "OUSD", "USDF", "USDD",
   "BFUSD", "USDGO", "GHO", "USD0", "EURC", "TUSD", "SOFID", "REUSD",
   "FDUSD", "APXUSD", "FRAX", "LUSD", "CRVUSD", "USDP", "GUSD", "BUSD",
+  "XAUT", "PAXG",
 ]);
 
 function isStablecoinAsset(c) {

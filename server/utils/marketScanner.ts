@@ -82,6 +82,8 @@ const STABLECOIN_IDS = new Set([
   "paxos-standard",
   "gemini-dollar",
   "binance-usd",
+  "tether-gold",
+  "pax-gold",
 ]);
 
 const STABLECOIN_SYMBOLS = new Set([
@@ -117,6 +119,8 @@ const STABLECOIN_SYMBOLS = new Set([
   "USDP",
   "GUSD",
   "BUSD",
+  "XAUT",
+  "PAXG",
 ]);
 
 export function isStablecoinAsset(coin: {
@@ -227,7 +231,7 @@ export async function fetchTop100Live(forceRefresh = false): Promise<LiveMarketC
 }
 
 /**
- * Save or refresh today's snapshot for the top 100 non-stablecoins in Neon PostgreSQL and prune >45d history.
+ * Save or refresh today's snapshot for the top 100 non-stablecoins in Neon PostgreSQL and prune >90d history.
  */
 export async function syncTodayTop100Metrics(coins?: LiveMarketCoin[]): Promise<number> {
   const list = coins ?? (await fetchTop100Live());
@@ -235,7 +239,7 @@ export async function syncTodayTop100Metrics(coins?: LiveMarketCoin[]): Promise<
   if (!validCoins.length) return 0;
 
   const todayStr = getUtcDateStr();
-  const cutoffStr = getUtcDateDaysAgo(45);
+  const cutoffStr = getUtcDateDaysAgo(90);
 
   await prisma.$transaction([
     prisma.marketDailyMetric.deleteMany({
@@ -403,7 +407,7 @@ async function fetchHistoryFromCoinGecko(
 }
 
 /**
- * Incrementally backfill up to `maxCoins` top-100 coins that have <20 days of stored history.
+ * Incrementally backfill up to `maxCoins` top-100 coins that have <65 days of stored history.
  * Designed to stay well under serverless 10s timeouts and upstream API rate limits.
  */
 export async function backfillMissingMarketHistory(options?: {
@@ -417,7 +421,7 @@ export async function backfillMissingMarketHistory(options?: {
   rateLimited: boolean;
 }> {
   const maxCoins = options?.maxCoins ?? 12;
-  const days = options?.days ?? 30;
+  const days = options?.days ?? 75;
   const coins = options?.liveCoins ?? (await fetchTop100Live());
 
   await syncTodayTop100Metrics(coins);
@@ -438,7 +442,7 @@ export async function backfillMissingMarketHistory(options?: {
   }
 
   const missingCoins = coins
-    .filter((c) => (countMap.get(c.id) ?? 0) < 20)
+    .filter((c) => (countMap.get(c.id) ?? 0) < 65)
     .sort((a, b) => a.rank - b.rank);
 
   if (!missingCoins.length) {
